@@ -1,0 +1,36 @@
+name: 오늘의 운세와 로또 번호 발행
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: today-lucky-manual
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: 운세 생성 및 로또 추첨
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Node.js 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 오늘의 운세 생성 및 로또 번호 추첨
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_PROMPT: ${{ vars.GEMINI_PROMPT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TZ: Asia/Seoul
+        run: node scripts/generate-today.js
